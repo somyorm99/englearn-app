@@ -13,13 +13,11 @@ const QUOTA: Record<Plan, number> = {
 function isMidnightPassed(resetAt: string): boolean {
   const reset = new Date(resetAt)
   const now = new Date()
-  const bangkokOffset = 7 * 60 * 60 * 1000
-  const resetDay = new Date(reset.getTime() + bangkokOffset)
-  const nowDay = new Date(now.getTime() + bangkokOffset)
+  // Reset at 00:00 UTC (which is exactly 07:00 AM Thailand time)
   return (
-    nowDay.getUTCFullYear() > resetDay.getUTCFullYear() ||
-    nowDay.getUTCMonth() > resetDay.getUTCMonth() ||
-    nowDay.getUTCDate() > resetDay.getUTCDate()
+    now.getUTCFullYear() > reset.getUTCFullYear() ||
+    now.getUTCMonth() > reset.getUTCMonth() ||
+    now.getUTCDate() > reset.getUTCDate()
   )
 }
 
@@ -65,15 +63,9 @@ export async function middleware(request: NextRequest) {
 
   if (usageToday >= quota) {
     const now = new Date()
-    const bangkokOffset = 7 * 60 * 60 * 1000
-    const bangkokNow = new Date(now.getTime() + bangkokOffset)
-    const nextMidnight = new Date(
-      Date.UTC(
-        bangkokNow.getUTCFullYear(),
-        bangkokNow.getUTCMonth(),
-        bangkokNow.getUTCDate() + 1,
-        0, 0, 0
-      ) - bangkokOffset
+    // next reset is the next 00:00 UTC (which is exactly 07:00 AM Thailand time)
+    const nextReset = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0)
     )
 
     return NextResponse.json(
@@ -83,7 +75,7 @@ export async function middleware(request: NextRequest) {
           plan === 'free'
             ? `คุณใช้ครบ ${quota} ครั้งแล้ววันนี้ อัปเกรดเป็น Pro เพื่อใช้ได้ 100 ครั้ง/วัน`
             : `คุณใช้ครบ ${quota} ครั้งแล้ววันนี้ กรุณารอรีเซ็ตพรุ่งนี้`,
-        reset_at: nextMidnight.toISOString(),
+        reset_at: nextReset.toISOString(),
         current_plan: plan,
         limit: quota,
       },
