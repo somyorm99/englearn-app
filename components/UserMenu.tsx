@@ -69,36 +69,43 @@ export default function UserMenu() {
                 <p className="text-sm font-semibold text-slate-800 truncate">{user.email}</p>
               </div>
 
-              {/* Plan status */}
-              <div className="px-4 py-3 border-b border-slate-50 flex items-center justify-between">
-                <span className="text-xs text-slate-500">แพลนปัจจุบัน</span>
-                <div className="flex flex-col items-end gap-0.5">
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${PLAN_COLOR[plan]}`}>
-                    {PLAN_LABEL[plan]}
-                  </span>
-                  {plan !== 'free' && profile?.plan_expires_at && (
-                    <span className="text-[10px] text-amber-600 font-semibold mt-1 bg-amber-50 px-1.5 py-0.5 rounded">
-                      เหลือ {Math.ceil((new Date(profile.plan_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} วัน
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Usage today */}
+              {/* Plan status + Usage + Expiry — compact info card */}
               {profile && (
-                <div className="px-4 py-2.5 border-b border-slate-50">
-                  <p className="text-xs text-slate-400 mb-1">ใช้วันนี้</p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-violet-500 rounded-full transition-all"
-                        style={{ width: `${Math.min((profile.usage_today / (plan === 'max' ? 500 : plan === 'pro' ? 100 : 10)) * 100, 100)}%` }}
-                      />
-                    </div>
-                    <span className="text-xs text-slate-500 flex-shrink-0">
-                      {profile.usage_today}/{plan === 'max' ? 500 : plan === 'pro' ? 100 : 10}
+                <div className="mx-3 my-2.5 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                  {/* Top row: plan badge + expiry */}
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${PLAN_COLOR[plan]}`}>
+                      {PLAN_LABEL[plan]}
                     </span>
+                    {plan !== 'free' && profile.plan_expires_at && (() => {
+                      const days = Math.ceil((new Date(profile.plan_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
+                      return (
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${days <= 3 ? 'bg-red-100 text-red-600' : 'bg-amber-50 text-amber-600'}`}>
+                          📅 เหลือ {days} วัน
+                        </span>
+                      )
+                    })()}
                   </div>
+
+                  {/* Usage bar */}
+                  {(() => {
+                    const limit = plan === 'max' ? 500 : plan === 'pro' ? 100 : 10
+                    const pct = Math.min((profile.usage_today / limit) * 100, 100)
+                    return (
+                      <>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[10px] text-slate-400">ใช้วันนี้</span>
+                          <span className="text-[11px] font-bold text-slate-600">{profile.usage_today}<span className="text-slate-400 font-normal">/{limit}</span></span>
+                        </div>
+                        <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${pct >= 90 ? 'bg-red-400' : pct >= 70 ? 'bg-amber-400' : 'bg-violet-500'}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </>
+                    )
+                  })()}
                 </div>
               )}
 
