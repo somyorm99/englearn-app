@@ -7,7 +7,7 @@ Always return ONLY valid JSON with this exact structure:
 {
   "original_en": "The correct, grammatically fixed English sentence",
   "translation": "English translation of the input (Thai meaning)",
-  "reading_th": "คำอ่านภาษาไทยของประโยคภาษาอังกฤษ (เช่น แวร์-อาร์-ยู-ฟรอม)",
+  "reading_th": "คำอ่านภาษาไทยของประโยคภาษาอังกฤษแบบตรงตัว ห้ามแปลความหมาย (เช่น ไอ-ว้อน-ทู-โก)",
   "grammar_structure": {
     "subject": { "en": "subject in English", "th": "subject in Thai" },
     "verb": { "en": "verb phrase in English", "th": "verb phrase in Thai" },
@@ -18,7 +18,7 @@ Always return ONLY valid JSON with this exact structure:
     {
       "word": "English word",
       "word_th": "คำแปลไทย",
-      "reading_th": "การอ่านออกเสียงเป็นภาษาไทย",
+      "reading_th": "คำอ่านภาษาไทยของการออกเสียงคำศัพท์ภาษาอังกฤษนั้น (เช่น ว้อนท์)",
       "ipa": "/IPA pronunciation/",
       "word_type": "noun|verb|adjective|adverb|preposition",
       "frequency": 5,

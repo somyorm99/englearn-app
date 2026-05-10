@@ -78,8 +78,16 @@ export default function TranslateBox({ onTranslate, onTranslateImage, isLoading 
       }
     }
 
-    recognition.onerror = () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    recognition.onerror = (event: any) => {
       setIsListening(false)
+      if (event.error === 'not-allowed') {
+        alert('กรุณาอนุญาตให้ใช้งานไมโครโฟน (ถ้าคุณเปิดผ่าน Facebook/Line กรุณากด (...) มุมขวาบนแล้วเลือก "เปิดในเบราว์เซอร์/Chrome/Safari")')
+      } else if (event.error === 'network') {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่ออินเทอร์เน็ตสำหรับการสั่งงานด้วยเสียง')
+      } else if (event.error !== 'no-speech') {
+        alert(`เกิดข้อผิดพลาดของไมโครโฟน: ${event.error}`)
+      }
     }
 
     recognition.onend = () => {
