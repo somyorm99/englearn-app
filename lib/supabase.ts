@@ -86,6 +86,14 @@ export interface VocabItem {
   related_words: string[]
 }
 
+export interface ConjunctionItem {
+  word: string          // e.g. "also"
+  meaning_th: string    // e.g. "นอกจากนี้, ด้วยเช่นกัน"
+  why_used: string      // อธิบายว่าทำไมถึงใช้ตัวนี้
+  when_to_use: string   // ใช้เมื่อไหร่
+  alternatives: { word: string; difference: string }[]  // คำเชื่อมอื่นที่ใช้แทนได้ + ความต่าง
+}
+
 export interface TranslationResult {
   original_en: string
   translation: string
@@ -97,6 +105,7 @@ export interface TranslationResult {
   }
   why_this_grammar: string
   vocab: VocabItem[]
+  conjunctions?: ConjunctionItem[]
   use_cases: string[]
   extension_sentences: { en: string; th: string }[]
 }

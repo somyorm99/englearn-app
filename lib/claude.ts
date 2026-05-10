@@ -32,6 +32,18 @@ These are DIFFERENT fields. DO NOT mix them up.
       "related_words": ["purchase", "get"]
     }
   ],
+  "conjunctions": [
+    {
+      "word": "also",
+      "meaning_th": "นอกจากนี้, ด้วยเช่นกัน",
+      "why_used": "อธิบายว่าทำไมผู้เขียนถึงเลือกใช้คำนี้ในประโยคนี้ ไม่ใช่คำอื่น",
+      "when_to_use": "ใช้เมื่อต้องการเพิ่มข้อมูลเพิ่มเติมที่คล้ายกัน มักใช้กลางหรือท้ายประโยค",
+      "alternatives": [
+        { "word": "too", "difference": "ใช้ท้ายประโยคเท่านั้น ฟังดูเป็นทางการน้อยกว่า also" },
+        { "word": "as well", "difference": "ใช้ท้ายประโยคเหมือน too แต่ฟังดูเป็นทางการกว่า" }
+      ]
+    }
+  ],
   "use_cases": ["สถานการณ์ที่ 1", "สถานการณ์ที่ 2", "สถานการณ์ที่ 3"],
   "extension_sentences": [
     { "en": "Similar sentence", "th": "คำแปล" }
@@ -42,6 +54,7 @@ CRITICAL RULES:
 - reading_th = English pronunciation written in Thai script ONLY (อักษรไทย + ขีด). NEVER use IPA (ð,ə,ɹ,ŋ). NEVER use the Thai meaning.
 - Example: "car" reading_th = "คาร์" NOT "รถ". "new" reading_th = "นิว" NOT "ใหม่". "go" reading_th = "โก" NOT "ไป"
 - frequency: 1-5 (5 = most common). Return 3-8 key vocab words only.
+- conjunctions: ONLY include if the sentence actually contains conjunctions/connectors (also, but, however, although, because, so, yet, while, since, unless, etc.). If no conjunctions, return empty array [].
 - All explanations in Thai. use_cases must be realistic everyday situations.`
 
 // ─── Parse helper ──────────────────────────────────────────

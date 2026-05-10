@@ -250,10 +250,54 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* Section 5: Use Cases */}
+            {/* Section 5: Conjunctions */}
+            {result.conjunctions && result.conjunctions.length > 0 && (
+              <section className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="px-4 pt-3 pb-1 border-b border-slate-50">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">5 · คำเชื่อมในประโยค 🔗</span>
+                </div>
+                <div className="p-4 space-y-4">
+                  {result.conjunctions.map((c, i) => (
+                    <div key={i} className="space-y-2">
+                      {/* Word + meaning */}
+                      <div className="flex items-center gap-2">
+                        <span className="font-black text-violet-700 text-base">&quot;{c.word}&quot;</span>
+                        <span className="text-slate-500 text-sm">= {c.meaning_th}</span>
+                      </div>
+                      {/* Why used */}
+                      <div className="bg-blue-50 rounded-xl px-3 py-2">
+                        <p className="text-xs font-bold text-blue-700 mb-0.5">🤔 ทำไมถึงใช้ตัวนี้?</p>
+                        <p className="text-sm text-blue-900">{c.why_used}</p>
+                      </div>
+                      {/* When to use */}
+                      <div className="bg-green-50 rounded-xl px-3 py-2">
+                        <p className="text-xs font-bold text-green-700 mb-0.5">✅ ใช้เมื่อไหร่?</p>
+                        <p className="text-sm text-green-900">{c.when_to_use}</p>
+                      </div>
+                      {/* Alternatives */}
+                      {c.alternatives && c.alternatives.length > 0 && (
+                        <div className="bg-amber-50 rounded-xl px-3 py-2">
+                          <p className="text-xs font-bold text-amber-700 mb-1.5">🔄 คำเชื่อมอื่นที่ใช้แทนได้</p>
+                          <div className="space-y-1.5">
+                            {c.alternatives.map((alt, j) => (
+                              <div key={j} className="flex items-start gap-2">
+                                <span className="font-bold text-amber-800 text-sm flex-shrink-0">&quot;{alt.word}&quot;</span>
+                                <span className="text-amber-700 text-xs leading-relaxed">— {alt.difference}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Section 6: Use Cases */}
             <section className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
               <div className="px-4 pt-3 pb-1 border-b border-slate-50">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">5 · สถานการณ์ใช้งาน</span>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">6 · สถานการณ์ใช้งาน</span>
               </div>
               <div className="p-4 space-y-2">
                 {result.use_cases.map((uc, i) => (
@@ -265,10 +309,10 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* Section 6: Extension Sentences */}
+            {/* Section 7: Extension Sentences */}
             <section className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
               <div className="px-4 pt-3 pb-1 border-b border-slate-50">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">6 · ประโยคต่อยอด</span>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">7 · ประโยคต่อยอด</span>
               </div>
               <div className="p-4 space-y-3">
                 {result.extension_sentences.map((s, i) => (
