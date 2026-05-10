@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { TranslationResult } from '@/lib/supabase'
 
 export default function HomePage() {
-  const { user } = useAuth()
+  const { user, refreshProfile } = useAuth()
   const DEMO_USER_ID = user?.id
   const [result, setResult] = useState<TranslationResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -48,6 +48,8 @@ export default function HomePage() {
       if (!res.ok) { setError(data.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่'); return }
 
       setResult(data.data)
+      setSavedWords([])  // reset saved badges for new result
+      if (DEMO_USER_ID) refreshProfile()  // update usage counter in menu
       setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' }), 100)
     } catch {
       setError('ไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบอินเทอร์เน็ต')
@@ -86,6 +88,8 @@ export default function HomePage() {
 
       setInputText(data.extractedText || '')
       setResult(data.data)
+      setSavedWords([])  // reset saved badges for new result
+      if (DEMO_USER_ID) refreshProfile()  // update usage counter in menu
       setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' }), 100)
     } catch {
       setError('ไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบอินเทอร์เน็ต')

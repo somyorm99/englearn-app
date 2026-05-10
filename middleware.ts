@@ -117,7 +117,7 @@ export async function middleware(request: NextRequest) {
 
   const response = NextResponse.next()
   response.headers.set('x-quota-used', String(usageToday + 1))
-  response.headers.set('x-quota-limit', quota === Infinity ? 'unlimited' : String(quota))
+  response.headers.set('x-quota-limit', String(quota))
   return response
 }
 
