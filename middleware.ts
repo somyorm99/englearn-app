@@ -5,9 +5,15 @@ import type { Plan } from '@/lib/supabase'
 export const dynamic = 'force-dynamic'
 
 const QUOTA: Record<Plan, number> = {
-  free: 10,
+  free: 5,
   pro: 100,
-  max: 500,
+  max: 300,
+}
+
+const IMAGE_QUOTA: Record<Plan, number> = {
+  free: 0,    // Free ไม่ได้ใช้ image
+  pro: 20,
+  max: 50,
 }
 
 function isMidnightPassed(resetAt: string): boolean {
@@ -37,7 +43,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.json(
         {
           error: 'guest_limit',
-          message: 'คุณใช้ครบ 3 ครั้งแล้ว สมัครบัญชีฟรีเพื่อใช้ต่อได้อีก 10 ครั้ง/วัน',
+          message: 'คุณใช้ครบ 3 ครั้งแล้ว สมัครบัญชีฟรีเพื่อใช้ต่อได้อีก 5 ครั้ง/วัน',
           limit: GUEST_LIMIT,
           used: guestCount,
         },
@@ -58,9 +64,11 @@ export async function middleware(request: NextRequest) {
 
   const db = getSupabaseAdmin()
 
+  const isImage = request.headers.get('content-type')?.includes('multipart/form-data') ?? false
+
   const { data: user, error } = await db
     .from('users')
-    .select('plan, usage_today, usage_reset_at, plan_expires_at')
+    .select('plan, usage_today, image_today, usage_reset_at, plan_expires_at')
     .eq('id', userId)
     .single()
 
@@ -78,17 +86,45 @@ export async function middleware(request: NextRequest) {
   }
 
   const quota = QUOTA[plan]
+  const imageQuota = IMAGE_QUOTA[plan]
 
   let usageToday = user.usage_today
+  let imageToday = user.image_today ?? 0
   if (isMidnightPassed(user.usage_reset_at)) {
     await db
       .from('users')
-      .update({ usage_today: 0, usage_reset_at: new Date().toISOString() })
+      .update({ usage_today: 0, image_today: 0, usage_reset_at: new Date().toISOString() })
       .eq('id', userId)
     usageToday = 0
+    imageToday = 0
   }
 
-  if (usageToday >= quota) {
+  // ── Image quota check ─────────────────────────────────────
+  if (isImage) {
+    if (imageQuota === 0) {
+      return NextResponse.json(
+        { error: 'quota_exceeded', message: 'การแปลรูปภาพสำหรับแพลน Pro ขึ้นไปเท่านั้น', current_plan: plan },
+        { status: 429 }
+      )
+    }
+    if (imageToday >= imageQuota) {
+      const now = new Date()
+      const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0))
+      return NextResponse.json(
+        {
+          error: 'quota_exceeded',
+          message: `คุณแปลรูปครบ ${imageQuota} รูปแล้ววันนี้ รีเซ็ตพรุ่งนี้เวลา 07:00 น.`,
+          reset_at: nextReset.toISOString(),
+          current_plan: plan,
+          limit: imageQuota,
+        },
+        { status: 429 }
+      )
+    }
+  }
+
+  // ── Text quota check ──────────────────────────────────────
+  if (!isImage && usageToday >= quota) {
     const now = new Date()
     // next reset is the next 00:00 UTC (which is exactly 07:00 AM Thailand time)
     const nextReset = new Date(
@@ -110,14 +146,16 @@ export async function middleware(request: NextRequest) {
     )
   }
 
-  await db
-    .from('users')
-    .update({ usage_today: usageToday + 1 })
-    .eq('id', userId)
+  // ── Increment appropriate counter ─────────────────────────
+  if (isImage) {
+    await db.from('users').update({ image_today: imageToday + 1 }).eq('id', userId)
+  } else {
+    await db.from('users').update({ usage_today: usageToday + 1 }).eq('id', userId)
+  }
 
   const response = NextResponse.next()
-  response.headers.set('x-quota-used', String(usageToday + 1))
-  response.headers.set('x-quota-limit', String(quota))
+  response.headers.set('x-quota-used', isImage ? String(imageToday + 1) : String(usageToday + 1))
+  response.headers.set('x-quota-limit', isImage ? String(imageQuota) : String(quota))
   return response
 }
 

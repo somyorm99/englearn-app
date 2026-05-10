@@ -14,8 +14,10 @@ create table if not exists public.users (
   email            text unique not null,
   plan             text not null default 'free' check (plan in ('free', 'pro', 'max')),
   usage_today      integer not null default 0,
+  image_today      integer not null default 0,
   usage_reset_at   timestamptz not null default now(),
   omise_customer_id text,
+  plan_expires_at  timestamptz,
   created_at       timestamptz not null default now()
 );
 
