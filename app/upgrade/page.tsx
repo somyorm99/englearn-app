@@ -158,7 +158,7 @@ function UpgradeContent() {
       }
 
       // @ts-expect-error window.Omise is dynamically loaded
-      window.Omise.createToken('card', card, async (statusCode: number, response: any) => {
+      window.Omise.createToken('card', card, async (statusCode: number, response: { id: string; message?: string }) => {
         if (statusCode !== 200) {
           reject(new Error(response.message || 'ข้อมูลบัตรไม่ถูกต้อง'))
           return
