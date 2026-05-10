@@ -73,9 +73,11 @@ export default function TranslateBox({ onTranslate, onTranslateImage, isLoading 
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     recognition.onresult = (event: any) => {
-      if (event.results[event.results.length - 1].isFinal) {
-        setText(prev => (prev + ' ' + event.results[event.results.length - 1][0].transcript).trim())
+      let currentTranscript = ''
+      for (let i = 0; i < event.results.length; ++i) {
+        currentTranscript += event.results[i][0].transcript
       }
+      setText(currentTranscript)
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
