@@ -49,10 +49,12 @@ Rules:
 
 // ─── Parse helper ──────────────────────────────────────────
 function parseResult(raw: string): TranslationResult {
-  const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim()
   try {
-    return JSON.parse(cleaned) as TranslationResult
-  } catch {
+    const jsonMatch = raw.match(/\{[\s\S]*\}/)
+    if (!jsonMatch) throw new Error('No JSON object found in response')
+    return JSON.parse(jsonMatch[0]) as TranslationResult
+  } catch (err) {
+    console.error('Raw Claude Response:', raw)
     throw new Error('Failed to parse Claude response as JSON')
   }
 }
