@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { TranslationResult } from '@/lib/supabase'
 
 export default function HomePage() {
-  const { user, profile } = useAuth()
+  const { user } = useAuth()
   const DEMO_USER_ID = user?.id
   const [result, setResult] = useState<TranslationResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
