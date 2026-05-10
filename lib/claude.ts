@@ -4,7 +4,10 @@ import type { TranslationResult } from './supabase'
 const SYSTEM_PROMPT = `You are an expert English-Thai language teacher. Analyze the given text and return ONLY a valid JSON object with this exact structure. No extra text, no markdown, just raw JSON.
 
 FIELD DEFINITIONS (read carefully):
-- "word_th" = the MEANING in Thai (e.g. buy → "ซื้อ", car → "รถ", happy → "มีความสุข")
+- "word_th" = the STANDARD DICTIONARY meaning of the word in Thai — the most common, everyday meaning a Thai person would find in a dictionary. NOT the contextual meaning from this specific sentence.
+  Examples: go → "ไป", think → "คิด", go eat → "ไป" (not "ไปกิน"), recommend → "แนะนำ", interesting → "น่าสนใจ"
+  WRONG: "think I'll go" → "คิดว่าจะไป" ❌ (that's a phrase, not the word's meaning)
+  RIGHT: "think" → "คิด" ✅, "go" → "ไป" ✅
 - "reading_th" = the SOUND of the English word written in Thai letters (e.g. buy → "บาย", car → "คาร์", happy → "แฮปปี้")
 These are DIFFERENT fields. DO NOT mix them up.
 
