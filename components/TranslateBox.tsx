@@ -59,7 +59,7 @@ export default function TranslateBox({ onTranslate, onTranslateImage, isLoading 
       return
     }
 
-    // @ts-ignore
+    // @ts-expect-error window.SpeechRecognition is not standard
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
       alert('เบราว์เซอร์ของคุณไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำให้ใช้ Chrome, Edge หรือ Safari)')
@@ -73,15 +73,6 @@ export default function TranslateBox({ onTranslate, onTranslateImage, isLoading 
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     recognition.onresult = (event: any) => {
-      let currentTranscript = ''
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        currentTranscript += event.results[i][0].transcript
-      }
-      // If it's final, append it, otherwise just show interim maybe?
-      // Actually simpler: just replace the entire text if it's empty, or append if there's already text.
-      // To prevent replacing the whole box while speaking, we should just overwrite the text while in interim if text was empty.
-      // For simplicity, let's just append final results or overwrite.
-      // Actually, standard practice for simple dictation:
       if (event.results[event.results.length - 1].isFinal) {
         setText(prev => (prev + ' ' + event.results[event.results.length - 1][0].transcript).trim())
       }

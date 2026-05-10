@@ -111,8 +111,8 @@ function UpgradeContent() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
       setQrCodeUrl(data.qrCodeUrl)
-    } catch (err: any) {
-      setPayError(err.message || 'สร้าง QR Code ล้มเหลว')
+    } catch (err) {
+      setPayError(err instanceof Error ? err.message : 'สร้าง QR Code ล้มเหลว')
     }
   }
 
@@ -127,14 +127,14 @@ function UpgradeContent() {
       if (!res.ok) throw new Error(data.error)
       // Redirect to bank app
       window.location.href = data.authorizeUri
-    } catch (err: any) {
-      setPayError(err.message || 'เชื่อมต่อแอปธนาคารล้มเหลว')
+    } catch (err) {
+      setPayError(err instanceof Error ? err.message : 'เชื่อมต่อแอปธนาคารล้มเหลว')
     }
   }
 
   const handleCreditCard = async (planPrice: number) => {
     return new Promise<void>((resolve, reject) => {
-      // @ts-ignore
+      // @ts-expect-error window.Omise is dynamically loaded
       if (typeof window.Omise === 'undefined') {
         reject(new Error('Omise script failed to load'))
         return
@@ -146,7 +146,7 @@ function UpgradeContent() {
         return
       }
 
-      // @ts-ignore
+      // @ts-expect-error window.Omise is dynamically loaded
       window.Omise.setPublicKey(process.env.NEXT_PUBLIC_OMISE_PUBLIC_KEY || 'pkey_test_123') // Replace with real logic if needed
       
       const card = {
@@ -157,8 +157,8 @@ function UpgradeContent() {
         security_code: cvv
       }
 
-      // @ts-ignore
-      window.Omise.createToken('card', card, async (statusCode, response) => {
+      // @ts-expect-error window.Omise is dynamically loaded
+      window.Omise.createToken('card', card, async (statusCode: number, response: any) => {
         if (statusCode !== 200) {
           reject(new Error(response.message || 'ข้อมูลบัตรไม่ถูกต้อง'))
           return
@@ -181,8 +181,8 @@ function UpgradeContent() {
             setTimeout(() => router.push('/'), 2500)
             resolve()
           }
-        } catch (err: any) {
-          reject(err)
+        } catch (err) {
+          reject(err instanceof Error ? err : new Error('Payment failed'))
         }
       })
     })
@@ -201,8 +201,8 @@ function UpgradeContent() {
       if (paymentMethod === 'promptpay') await handlePromptPay(planObj.price)
       else if (paymentMethod === 'mobile_banking') await handleMobileBanking(planObj.price)
       else if (paymentMethod === 'credit_card') await handleCreditCard(planObj.price)
-    } catch (err: any) {
-      setPayError(err.message || 'การชำระเงินล้มเหลว')
+    } catch (err) {
+      setPayError(err instanceof Error ? err.message : 'การชำระเงินล้มเหลว')
     } finally {
       setPaying(false)
     }
