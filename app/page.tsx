@@ -101,14 +101,6 @@ export default function HomePage() {
             <span className="font-black text-slate-900 tracking-tight">Eng<span className="text-violet-600">Learn</span></span>
           </div>
           <nav className="flex items-center gap-1">
-            {(profile?.plan === 'pro' || profile?.plan === 'max') && (
-              <a href="/history" className="hidden sm:flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors" title="ประวัติการแปล">
-                🕒 ประวัติ
-              </a>
-            )}
-            <a href="/vocab" className="hidden sm:flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition-colors">
-              📚 สมุดศัพท์
-            </a>
             <UserMenu />
           </nav>
         </div>
