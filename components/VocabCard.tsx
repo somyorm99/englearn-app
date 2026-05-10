@@ -45,6 +45,7 @@ export default function VocabCard({ vocab, userId, onSaved }: VocabCardProps) {
           frequency: vocab.frequency,
           example: vocab.example,
           example_th: vocab.example_th,
+          example_reading_th: vocab.example_reading_th,
           related_words: vocab.related_words,
         }),
       })
@@ -98,8 +99,11 @@ export default function VocabCard({ vocab, userId, onSaved }: VocabCardProps) {
       <div className="px-4 py-2.5 border-b border-slate-50">
         <p className="text-slate-500 text-xs uppercase font-semibold mb-1">ตัวอย่าง</p>
         <p className="text-slate-700 text-sm italic">{vocab.example}</p>
+        {vocab.example_reading_th && (
+          <p className="text-violet-600/70 text-sm mt-0.5 font-medium">({vocab.example_reading_th})</p>
+        )}
         {vocab.example_th && (
-          <p className="text-slate-500 text-sm mt-0.5">{vocab.example_th}</p>
+          <p className="text-slate-500 text-sm mt-1 border-t border-slate-100 pt-1">{vocab.example_th}</p>
         )}
       </div>
 

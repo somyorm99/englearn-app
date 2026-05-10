@@ -24,6 +24,7 @@ Always return ONLY valid JSON with this exact structure:
       "frequency": 5,
       "example": "Example sentence using this word",
       "example_th": "คำแปลตัวอย่าง",
+      "example_reading_th": "คำอ่านภาษาไทยของการออกเสียงประโยคตัวอย่างแบบตรงตัว ห้ามแปล (เช่น ไอ-แฮฟ-อะ-แคท)",
       "related_words": ["synonym1", "synonym2"]
     }
   ],

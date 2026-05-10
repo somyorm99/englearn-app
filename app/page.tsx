@@ -171,13 +171,23 @@ export default function HomePage() {
                 <button
                   onClick={() => {
                     if ('speechSynthesis' in window) {
+                      window.speechSynthesis.cancel() // Stop any previous playing
                       const utterance = new SpeechSynthesisUtterance(result.original_en || result.translation)
                       utterance.lang = 'en-US'
-                      utterance.rate = 0.9
+                      utterance.rate = 0.85 // Slightly slower for clearer pronunciation
+                      utterance.volume = 1.0 // Max volume
+                      
+                      const voices = window.speechSynthesis.getVoices()
+                      // Try to find a high-quality English voice (iOS Siri usually exposes en-US or en-GB)
+                      const enVoice = voices.find(v => v.lang === 'en-US' || v.lang === 'en-GB' || v.lang.startsWith('en'))
+                      if (enVoice) {
+                        utterance.voice = enVoice
+                      }
+                      
                       window.speechSynthesis.speak(utterance)
                     }
                   }}
-                  className="flex items-center gap-1.5 px-2 py-1 bg-violet-100 hover:bg-violet-200 text-violet-700 text-xs font-bold rounded-lg transition-colors"
+                  className="flex items-center gap-1.5 px-2 py-1 bg-violet-100 hover:bg-violet-200 text-violet-700 text-xs font-bold rounded-lg transition-colors active:scale-95"
                   title="ฟังเสียงพูด"
                 >
                   🔊 ฟังเสียง

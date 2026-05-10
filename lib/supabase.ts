@@ -56,6 +56,7 @@ export interface VocabRow {
   frequency: number
   example: string | null
   example_th: string | null
+  example_reading_th: string | null
   related_words: string[] | null
   saved_at: string
 }
@@ -80,6 +81,7 @@ export interface VocabItem {
   frequency: number
   example: string
   example_th: string
+  example_reading_th: string
   related_words: string[]
 }
 
