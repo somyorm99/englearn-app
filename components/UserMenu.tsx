@@ -72,9 +72,16 @@ export default function UserMenu() {
               {/* Plan status */}
               <div className="px-4 py-3 border-b border-slate-50 flex items-center justify-between">
                 <span className="text-xs text-slate-500">แพลนปัจจุบัน</span>
-                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${PLAN_COLOR[plan]}`}>
-                  {PLAN_LABEL[plan]}
-                </span>
+                <div className="flex flex-col items-end gap-0.5">
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${PLAN_COLOR[plan]}`}>
+                    {PLAN_LABEL[plan]}
+                  </span>
+                  {plan !== 'free' && profile?.plan_expires_at && (
+                    <span className="text-[10px] text-amber-600 font-semibold mt-1 bg-amber-50 px-1.5 py-0.5 rounded">
+                      เหลือ {Math.ceil((new Date(profile.plan_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} วัน
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Usage today */}

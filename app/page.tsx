@@ -97,7 +97,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-violet-600 rounded-lg flex items-center justify-center text-white text-sm font-black">E</div>
+            <img src="/logo.png" alt="EngLearn Logo" className="w-8 h-8 object-contain" />
             <span className="font-black text-slate-900 tracking-tight">Eng<span className="text-violet-600">Learn</span></span>
           </div>
           <nav className="flex items-center gap-1">

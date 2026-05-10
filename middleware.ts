@@ -35,13 +35,23 @@ export async function middleware(request: NextRequest) {
 
   const { data: user, error } = await db
     .from('users')
-    .select('plan, usage_today, usage_reset_at')
+    .select('plan, usage_today, usage_reset_at, plan_expires_at')
     .eq('id', userId)
     .single()
 
   if (error || !user) return NextResponse.next()
 
-  const plan = (user.plan as Plan) || 'free'
+  let plan = (user.plan as Plan) || 'free'
+
+  // If plan is not free and has expired, downgrade to free
+  if (plan !== 'free' && user.plan_expires_at) {
+    if (new Date(user.plan_expires_at) < new Date()) {
+      plan = 'free'
+      // Asynchronously update DB
+      db.from('users').update({ plan: 'free', plan_expires_at: null }).eq('id', userId).then()
+    }
+  }
+
   const quota = QUOTA[plan]
 
   let usageToday = user.usage_today

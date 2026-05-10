@@ -41,6 +41,7 @@ export interface UserRow {
   plan: Plan
   usage_today: number
   usage_reset_at: string
+  plan_expires_at: string | null
   omise_customer_id: string | null
   created_at: string
 }

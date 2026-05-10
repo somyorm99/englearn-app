@@ -17,10 +17,13 @@ export async function POST(request: NextRequest) {
       const plan = charge.metadata?.plan
       
       if (userId && plan) {
+        const expiresAt = new Date()
+        expiresAt.setDate(expiresAt.getDate() + 30) // 30 days membership
+
         // Update user plan in our database
         const { error } = await getSupabaseAdmin()
           .from('users')
-          .update({ plan: plan })
+          .update({ plan: plan, plan_expires_at: expiresAt.toISOString() })
           .eq('id', userId)
           
         if (error) {
