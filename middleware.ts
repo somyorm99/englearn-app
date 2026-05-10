@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 const QUOTA: Record<Plan, number> = {
   free: 10,
   pro: 100,
-  max: Infinity,
+  max: 500,
 }
 
 function isMidnightPassed(resetAt: string): boolean {

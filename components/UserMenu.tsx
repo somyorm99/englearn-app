@@ -85,18 +85,18 @@ export default function UserMenu() {
               </div>
 
               {/* Usage today */}
-              {profile && plan !== 'max' && (
+              {profile && (
                 <div className="px-4 py-2.5 border-b border-slate-50">
                   <p className="text-xs text-slate-400 mb-1">ใช้วันนี้</p>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-violet-500 rounded-full transition-all"
-                        style={{ width: `${Math.min((profile.usage_today / (plan === 'pro' ? 100 : 10)) * 100, 100)}%` }}
+                        style={{ width: `${Math.min((profile.usage_today / (plan === 'max' ? 500 : plan === 'pro' ? 100 : 10)) * 100, 100)}%` }}
                       />
                     </div>
                     <span className="text-xs text-slate-500 flex-shrink-0">
-                      {profile.usage_today}/{plan === 'pro' ? 100 : 10}
+                      {profile.usage_today}/{plan === 'max' ? 500 : plan === 'pro' ? 100 : 10}
                     </span>
                   </div>
                 </div>
