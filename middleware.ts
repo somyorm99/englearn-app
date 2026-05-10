@@ -27,7 +27,34 @@ export async function middleware(request: NextRequest) {
   }
 
   const userId = request.headers.get('x-user-id')
-  if (!userId) return NextResponse.next()
+
+  // ── Guest (not logged in) — cookie-based limit ──────────
+  if (!userId) {
+    const GUEST_LIMIT = 3
+    const guestCount = parseInt(request.cookies.get('gt')?.value || '0')
+
+    if (guestCount >= GUEST_LIMIT) {
+      return NextResponse.json(
+        {
+          error: 'guest_limit',
+          message: 'คุณใช้ครบ 3 ครั้งแล้ว สมัครบัญชีฟรีเพื่อใช้ต่อได้อีก 10 ครั้ง/วัน',
+          limit: GUEST_LIMIT,
+          used: guestCount,
+        },
+        { status: 429 }
+      )
+    }
+
+    // Allow through — translate route will set/increment the cookie
+    const response = NextResponse.next()
+    response.cookies.set('gt', String(guestCount + 1), {
+      maxAge: 60 * 60 * 24, // reset after 24 hours
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+    })
+    return response
+  }
 
   const db = getSupabaseAdmin()
 

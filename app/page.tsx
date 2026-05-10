@@ -17,6 +17,7 @@ export default function HomePage() {
   const [inputText, setInputText] = useState('')
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null)
   const [savedWords, setSavedWords] = useState<string[]>([])
+  const [showGuestModal, setShowGuestModal] = useState(false)
 
   // ── Text translation ──────────────────────────────────────
   const handleTranslate = async (text: string) => {
@@ -37,6 +38,7 @@ export default function HomePage() {
 
       const data = await res.json()
       if (res.status === 429) {
+        if (data.error === 'guest_limit') { setShowGuestModal(true); return }
         const resetDate = data.reset_at
           ? new Date(data.reset_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
           : 'เที่ยงคืน'
@@ -73,6 +75,7 @@ export default function HomePage() {
       const data = await res.json()
 
       if (res.status === 429) {
+        if (data.error === 'guest_limit') { setShowGuestModal(true); return }
         const resetDate = data.reset_at
           ? new Date(data.reset_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
           : 'เที่ยงคืน'
@@ -93,6 +96,26 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-slate-50">
+
+      {/* Guest Limit Modal */}
+      {showGuestModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowGuestModal(false)}>
+          <div className="bg-white rounded-3xl shadow-2xl p-7 max-w-sm w-full text-center" onClick={e => e.stopPropagation()}>
+            <div className="text-5xl mb-3">🎓</div>
+            <h2 className="text-xl font-black text-slate-900 mb-1">ทดลองใช้ครบ 3 ครั้งแล้ว!</h2>
+            <p className="text-slate-500 text-sm mb-5 leading-relaxed">
+              สมัครบัญชีฟรีเพื่อแปลได้ <span className="font-bold text-violet-600">10 ครั้ง/วัน</span><br />
+              หรืออัปเกรด Pro เพื่อใช้ได้ <span className="font-bold text-violet-600">100 ครั้ง/วัน</span>
+            </p>
+            <a href="/auth" className="block w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-2xl text-sm transition-colors mb-2">
+              🔑 สมัครฟรี / เข้าสู่ระบบ
+            </a>
+            <button onClick={() => setShowGuestModal(false)} className="text-xs text-slate-400 hover:text-slate-600 transition-colors">
+              ปิด
+            </button>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
