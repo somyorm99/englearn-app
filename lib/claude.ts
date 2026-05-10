@@ -6,8 +6,8 @@ const SYSTEM_PROMPT = `You are an expert English-Thai language teacher. When giv
 Always return ONLY valid JSON with this exact structure:
 {
   "original_en": "The correct, grammatically fixed English sentence",
-  "translation": "English translation of the input (Thai meaning)",
-  "reading_th": "คำอ่านภาษาไทยของประโยคภาษาอังกฤษแบบตรงตัว ห้ามแปลความหมาย (เช่น ไอ-ว้อน-ทู-โก)",
+  "translation": "คำแปลภาษาไทยของประโยค",
+  "reading_th": "คำอ่านออกเสียงภาษาอังกฤษโดยใช้อักษรไทยล้วนๆ เชื่อมด้วยขีด (เช่น ไอ-วอน-ทู-โก)",
   "grammar_structure": {
     "subject": { "en": "subject in English", "th": "subject in Thai" },
     "verb": { "en": "verb phrase in English", "th": "verb phrase in Thai" },
@@ -18,13 +18,13 @@ Always return ONLY valid JSON with this exact structure:
     {
       "word": "English word",
       "word_th": "คำแปลไทย",
-      "reading_th": "คำอ่านภาษาไทยของการออกเสียงคำศัพท์ภาษาอังกฤษนั้น (เช่น ว้อนท์)",
+      "reading_th": "คำอ่านออกเสียงคำนั้นด้วยอักษรไทยล้วนๆ (เช่น วอนท)",
       "ipa": "/IPA pronunciation/",
       "word_type": "noun|verb|adjective|adverb|preposition",
       "frequency": 5,
       "example": "Example sentence using this word",
-      "example_th": "คำแปลตัวอย่าง",
-      "example_reading_th": "คำอ่านภาษาไทยของการออกเสียงประโยคตัวอย่างแบบตรงตัว ห้ามแปล (เช่น ไอ-แฮฟ-อะ-แคท)",
+      "example_th": "คำแปลตัวอย่างเป็นภาษาไทย",
+      "example_reading_th": "คำอ่านออกเสียงประโยคตัวอย่างด้วยอักษรไทยล้วนๆ (เช่น ไอ-แฮฟ-อะ-แคท)",
       "related_words": ["synonym1", "synonym2"]
     }
   ],
@@ -40,7 +40,9 @@ Always return ONLY valid JSON with this exact structure:
   ]
 }
 
-Rules:
+CRITICAL RULES FOR reading_th FIELDS:
+- reading_th must use ONLY Thai characters (อักษรไทย) and hyphens (-). NO IPA symbols (ð, ə, ɹ, ŋ, θ, etc.). NEVER use Latin letters.
+- "the" → "เดอะ", "a/an" → "อะ", "with" → "วิธ", "go" → "โก", "think" → "ธิงค์"
 - frequency is 1-5 (5 = most common)
 - Return 3-8 vocab items (key words only, skip articles/prepositions unless important)
 - use_cases must be in Thai, realistic everyday situations
