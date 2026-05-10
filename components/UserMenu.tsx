@@ -87,14 +87,14 @@ export default function UserMenu() {
                     })()}
                   </div>
 
-                  {/* Usage bar */}
+                  {/* Text Usage bar */}
                   {(() => {
-                    const limit = plan === 'max' ? 500 : plan === 'pro' ? 100 : 10
+                    const limit = plan === 'max' ? 300 : plan === 'pro' ? 100 : 5
                     const pct = Math.min((profile.usage_today / limit) * 100, 100)
                     return (
-                      <>
+                      <div className="mb-2">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-[10px] text-slate-400">ใช้วันนี้</span>
+                          <span className="text-[10px] text-slate-400">📝 แปลข้อความ</span>
                           <span className="text-[11px] font-bold text-slate-600">{profile.usage_today}<span className="text-slate-400 font-normal">/{limit}</span></span>
                         </div>
                         <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -103,7 +103,27 @@ export default function UserMenu() {
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                      </>
+                      </div>
+                    )
+                  })()}
+
+                  {/* Image Usage bar */}
+                  {plan !== 'free' && (() => {
+                    const imgLimit = plan === 'max' ? 50 : 20
+                    const imgPct = Math.min(((profile.image_today || 0) / imgLimit) * 100, 100)
+                    return (
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[10px] text-slate-400">📸 แปลรูปภาพ</span>
+                          <span className="text-[11px] font-bold text-slate-600">{profile.image_today || 0}<span className="text-slate-400 font-normal">/{imgLimit}</span></span>
+                        </div>
+                        <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${imgPct >= 90 ? 'bg-red-400' : imgPct >= 70 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                            style={{ width: `${imgPct}%` }}
+                          />
+                        </div>
+                      </div>
                     )
                   })()}
                 </div>

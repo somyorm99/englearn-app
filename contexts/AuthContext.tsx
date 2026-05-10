@@ -10,6 +10,7 @@ interface UserProfile {
   email: string
   plan: Plan
   usage_today: number
+  image_today: number
   plan_expires_at: string | null
 }
 
@@ -32,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchProfile = async (userId: string) => {
     const sb = getSupabase()
-    const { data } = await sb.from('users').select('id, email, plan, usage_today, plan_expires_at').eq('id', userId).single()
+    const { data } = await sb.from('users').select('id, email, plan, usage_today, image_today, plan_expires_at').eq('id', userId).single()
     if (data) setProfile(data as UserProfile)
   }
 
