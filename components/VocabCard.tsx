@@ -49,12 +49,15 @@ export default function VocabCard({ vocab, userId, onSaved }: VocabCardProps) {
           related_words: vocab.related_words,
         }),
       })
+      const data = await res.json()
       if (res.ok) {
         setSaved(true)
         onSaved?.(vocab.word)
+      } else {
+        alert(`บันทึกไม่สำเร็จ: ${data.error || 'Unknown error'}`)
       }
-    } catch {
-      alert('บันทึกไม่สำเร็จ')
+    } catch (e) {
+      alert(`บันทึกไม่สำเร็จ: ${e}`)
     } finally {
       setSaving(false)
     }

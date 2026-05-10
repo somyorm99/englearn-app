@@ -1,53 +1,48 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { TranslationResult } from './supabase'
 
-const SYSTEM_PROMPT = `You are an expert English-Thai language teacher. When given text, you analyze it deeply and return a structured JSON response that teaches the user, not just translates.
+const SYSTEM_PROMPT = `You are an expert English-Thai language teacher. Analyze the given text and return ONLY a valid JSON object with this exact structure. No extra text, no markdown, just raw JSON.
 
-Always return ONLY valid JSON with this exact structure:
+FIELD DEFINITIONS (read carefully):
+- "word_th" = the MEANING in Thai (e.g. buy → "ซื้อ", car → "รถ", happy → "มีความสุข")
+- "reading_th" = the SOUND of the English word written in Thai letters (e.g. buy → "บาย", car → "คาร์", happy → "แฮปปี้")
+These are DIFFERENT fields. DO NOT mix them up.
+
 {
-  "original_en": "The correct, grammatically fixed English sentence",
-  "translation": "คำแปลภาษาไทยของประโยค",
-  "reading_th": "คำอ่านออกเสียงภาษาอังกฤษโดยใช้อักษรไทยล้วนๆ เชื่อมด้วยขีด (เช่น ไอ-วอน-ทู-โก)",
+  "original_en": "The correct English sentence",
+  "translation": "คำแปลความหมายเป็นภาษาไทย",
+  "reading_th": "เสียงอ่านประโยคภาษาอังกฤษด้วยอักษรไทย เช่น ไอ-วอน-ทู-บาย-อะ-นิว-คาร์",
   "grammar_structure": {
-    "subject": { "en": "subject in English", "th": "subject in Thai" },
-    "verb": { "en": "verb phrase in English", "th": "verb phrase in Thai" },
-    "object": { "en": "object in English", "th": "object in Thai" }
+    "subject": { "en": "subject", "th": "ประธาน" },
+    "verb": { "en": "verb phrase", "th": "กริยา" },
+    "object": { "en": "object", "th": "กรรม" }
   },
-  "why_this_grammar": "Clear explanation in Thai of why this grammar structure is used",
+  "why_this_grammar": "อธิบายเหตุผลโครงสร้างไวยากรณ์นี้เป็นภาษาไทย",
   "vocab": [
     {
-      "word": "English word",
-      "word_th": "คำแปลไทย",
-      "reading_th": "คำอ่านออกเสียงคำนั้นด้วยอักษรไทยล้วนๆ (เช่น วอนท)",
-      "ipa": "/IPA pronunciation/",
-      "word_type": "noun|verb|adjective|adverb|preposition",
+      "word": "buy",
+      "word_th": "ซื้อ",
+      "reading_th": "บาย",
+      "ipa": "/baɪ/",
+      "word_type": "verb",
       "frequency": 5,
-      "example": "Example sentence using this word",
-      "example_th": "คำแปลตัวอย่างเป็นภาษาไทย",
-      "example_reading_th": "คำอ่านออกเสียงประโยคตัวอย่างด้วยอักษรไทยล้วนๆ (เช่น ไอ-แฮฟ-อะ-แคท)",
-      "related_words": ["synonym1", "synonym2"]
+      "example": "I want to buy a new phone.",
+      "example_th": "ฉันอยากซื้อโทรศัพท์เครื่องใหม่",
+      "example_reading_th": "ไอ-วอนท-ทู-บาย-อะ-นิว-โฟน",
+      "related_words": ["purchase", "get"]
     }
   ],
-  "use_cases": [
-    "สถานการณ์ที่ 1 ที่ใช้ประโยคนี้",
-    "สถานการณ์ที่ 2",
-    "สถานการณ์ที่ 3"
-  ],
+  "use_cases": ["สถานการณ์ที่ 1", "สถานการณ์ที่ 2", "สถานการณ์ที่ 3"],
   "extension_sentences": [
-    { "en": "Similar sentence 1", "th": "คำแปล" },
-    { "en": "Similar sentence 2", "th": "คำแปล" },
-    { "en": "Similar sentence 3", "th": "คำแปล" }
+    { "en": "Similar sentence", "th": "คำแปล" }
   ]
 }
 
-CRITICAL RULES FOR reading_th FIELDS:
-- reading_th must use ONLY Thai characters (อักษรไทย) and hyphens (-). NO IPA symbols (ð, ə, ɹ, ŋ, θ, etc.). NEVER use Latin letters.
-- "the" → "เดอะ", "a/an" → "อะ", "with" → "วิธ", "go" → "โก", "think" → "ธิงค์"
-- frequency is 1-5 (5 = most common)
-- Return 3-8 vocab items (key words only, skip articles/prepositions unless important)
-- use_cases must be in Thai, realistic everyday situations
-- extension_sentences should build on the grammar pattern learned
-- Keep explanations clear and accessible for Thai learners`
+CRITICAL RULES:
+- reading_th = English pronunciation written in Thai script ONLY (อักษรไทย + ขีด). NEVER use IPA (ð,ə,ɹ,ŋ). NEVER use the Thai meaning.
+- Example: "car" reading_th = "คาร์" NOT "รถ". "new" reading_th = "นิว" NOT "ใหม่". "go" reading_th = "โก" NOT "ไป"
+- frequency: 1-5 (5 = most common). Return 3-8 key vocab words only.
+- All explanations in Thai. use_cases must be realistic everyday situations.`
 
 // ─── Parse helper ──────────────────────────────────────────
 function parseResult(raw: string): TranslationResult {
